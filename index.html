@@ -22,7 +22,7 @@ button{cursor:pointer;background:var(--panel);border:1px solid var(--line);borde
 button.primary{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:700}
 button.danger{color:var(--danger)}
 button:disabled{opacity:.45;cursor:default}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+:focus-visible{outline:none}
 svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block}
 button.ic{width:42px;height:42px;padding:0;border:0;background:none;display:grid;place-items:center;flex:none;color:var(--muted)}
 button.ic[aria-pressed="true"]{color:var(--accent);background:var(--hover)}
@@ -79,7 +79,7 @@ header .emo{font-size:20px}
 .bars i{flex:1;min-width:1px;border-radius:2px;background:var(--muted);opacity:.55;min-height:3px}
 .bars i.on{background:var(--accent);opacity:1}
 .wave input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
-.wave:focus-within{outline:2px solid var(--accent)}
+.wave:focus-within{outline:none}
 .voice button{width:36px;height:36px;border:0;border-radius:50%;padding:0;display:grid;place-items:center;background:var(--accent);color:var(--on);flex:none}
 .voice span{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
 .selecting .msg{cursor:pointer}.selecting .msg>*{pointer-events:none}.selecting .meta button{visibility:hidden}
