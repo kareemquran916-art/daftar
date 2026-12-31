@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
@@ -69,6 +69,8 @@ header .emo{font-size:20px}
 .msg a{color:var(--accent);text-decoration:underline}
 :root .msg a{filter:saturate(1.2)}
 .msg>img{display:block;border-radius:7px;max-height:320px;max-width:100%;min-width:140px;min-height:90px;object-fit:cover;cursor:zoom-in;margin-bottom:3px}
+.msg>a.file{display:flex;align-items:center;gap:8px;background:var(--panel);border-radius:8px;padding:9px 12px;margin-bottom:3px;color:var(--ink);text-decoration:none;font-weight:500;overflow-wrap:anywhere}
+.msg>a.file:hover{background:var(--hover)}
 .meta{display:flex;align-items:center;justify-content:flex-end;gap:6px;color:var(--muted);font-size:11px}
 .meta button{border:0;background:none;padding:3px;color:var(--muted);display:grid}
 .meta button:hover{color:var(--danger)}
@@ -169,8 +171,8 @@ dialog input{width:100%;background:var(--head);border:1px solid var(--line);bord
 <dialog id="dlg"><div class="col" id="dlgBody"></div></dialog>
 <dialog id="zoom"><img id="zoomImg" alt="صورة مكبّرة"><button id="zoomClose">اقفل</button></dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
-<script src="config.js"></script>
-<script src="sync.js"></script>
+<script src="config.js?v=3"></script>
+<script src="sync.js?v=3"></script>
 <script>
 (()=>{
 const vv=window.visualViewport;if(vv){const fit=()=>document.documentElement.style.setProperty("--app-h",vv.height+"px");vv.addEventListener("resize",fit);vv.addEventListener("scroll",fit);fit()}
@@ -188,7 +190,10 @@ function squeeze(a,n=40){if(!a.length)return Array(n).fill(8);
 const ICONS={chat:["💬","#5be3a8","#0fa37f"],folder:["📁","#ffe08a","#ffb020"],book:["📚","#9fd0ff","#4b8bff"],game:["🎮","#d3b4ff","#8b5cf6"],
 work:["💼","#f6c9a0","#d9823b"],heart:["❤️","#ffc2d4","#ff6b95"],star:["⭐","#fff0a6","#f5b301"],link:["🔗","#a8eef0","#14b8c4"],
 cart:["🛒","#c7f29b","#62b82e"],music:["🎵","#ffbdf0","#e54fc4"],food:["🍔","#ffd1a1","#ff7a2f"],sport:["⚽","#b8f2c6","#22a860"],
-travel:["✈️","#bfe6ff","#2aa7e8"],camera:["📸","#d7dcff","#6674f0"],money:["💰","#d9f7a8","#3f9e4d"],idea:["💡","#fff3b0","#ff9f1c"]};
+travel:["✈️","#bfe6ff","#2aa7e8"],camera:["📸","#d7dcff","#6674f0"],money:["💰","#d9f7a8","#3f9e4d"],idea:["💡","#fff3b0","#ff9f1c"],
+download:["⬇️","#a8eef0","#14b8c4"],mod:["🧩","#d3b4ff","#8b5cf6"],video:["🎬","#ffc2d4","#ff6b95"],design:["🎨","#ffe08a","#ffb020"],
+code:["💻","#9fd0ff","#4b8bff"],pc:["🖥️","#c7f29b","#62b82e"],crime:["🕵️","#d7dcff","#6674f0"],file:["📎","#d7dcff","#6674f0"],
+lock:["🔐","#ffd1a1","#ff7a2f"],ai:["🤖","#a8eef0","#14b8c4"],voice:["🎤","#ffbdf0","#e54fc4"],question:["❓","#d7dcff","#6674f0"],home:["🏠","#ffe08a","#ffb020"]};
 const guess=n=>[["book",/مذاكر|دراس|درس|كلي|جامع|مدرس|كتب|study/i],["game",/لعب|ألعاب|العاب|جيم|game/i],["work",/شغل|عمل|مشروع|work/i],["link",/لينك|روابط|link/i],["cart",/شرا|مشتري|طلبات|سوق/],["music",/أغان|اغان|مزيك|موسيق/],["food",/أكل|اكل|طبخ|وصف|مطعم/],["sport",/رياض|كور|جيم |تمرين/],["travel",/سفر|رحل|فسح/],["camera",/صور/],["money",/فلوس|مصاريف|حساب/],["idea",/أفكار|افكار|فكر/],["heart",/عيل|أسر|اسر|حب/]].find(x=>x[1].test(n))?.[0]||"folder";
 const emo=k=>{const[e,a,b]=ICONS[k];return `<span class="emo" style="background:linear-gradient(145deg,${a},${b})" aria-hidden="true">${e}</span>`};
 const groupIcon=id=>{if(!id)return emo("chat");const g=groups.find(x=>x.id===id)||{};return emo(ICONS[g.ic]?g.ic:guess(g.name||""))};
@@ -224,7 +229,7 @@ function player(m){
 
 function removeMsgs(list){
  list.forEach(async m=>{try{players.get(m.id)?.a.pause();players.delete(m.id);
-  await mc.doc(m.id).delete();const f=m.img||m.aud;if(f&&assets)await assets.delete(f)}catch(e){fail(e)}})}
+  await mc.doc(m.id).delete();const f=m.img||m.aud||m.file;if(f&&assets)await assets.delete(f)}catch(e){fail(e)}})}
 function askDelete(m){
  dialog(el("strong",{textContent:"تمسح الرسالة دي؟"}),el("button",{className:"danger",textContent:"امسح",onclick:()=>{removeMsgs([m]);$("dlg").close()}}))}
 
@@ -232,6 +237,7 @@ function build(m){
  const d=el("div",{className:"msg"});d.dataset.id=m.id;
  if(m.img)d.append(el("img",{src:fileURL(m.img),alt:m.text||"صورة",loading:"lazy",onload:()=>{if(pinBottom){const l=$("list");l.scrollTop=l.scrollHeight}}}));
  if(m.aud)d.append(player(m));
+ if(m.file){const kb=Math.round((m.fsize||0)/1024),sz=kb>=1024?(kb/1024).toFixed(1)+" ميجا":kb+" كيلو";d.append(el("a",{className:"file",href:fileURL(m.file),target:"_blank",rel:"noopener noreferrer",title:"افتح الملف",textContent:"📎 "+(m.fname||"ملف")+(m.fsize?" ("+sz+")":"")}))}
  if(m.text)d.append(textNode(m.text));
  const g=groupName(m.g);
  const x=el("button",{innerHTML:TRASH,title:"امسح"});x.setAttribute("aria-label","امسح الرسالة");
@@ -251,7 +257,7 @@ function render(toBottom){
  const shown=msgs.filter(m=>(!cur||m.g===cur)&&(!photos||m.img)&&(!voices||m.aud));
  list.className=(photos?"grid ":"")+(selecting?"selecting":"");
  const out=shown.map(m=>{
-  const key=[m.g,groupName(m.g),cur,m.text,m.img,m.aud,m.wait].join("|");
+  const key=[m.g,groupName(m.g),cur,m.text,m.img,m.aud,m.file,m.fname,m.wait].join("|");
   let n=nodes.get(m.id);
   if(!n||n.key!==key){n={key,e:build(m)};nodes.set(m.id,n)}
   n.e.classList.toggle("sel",sel.has(m.id));return n.e});
@@ -265,7 +271,7 @@ function render(toBottom){
 
  $("groups").replaceChildren(...[{id:"",name:"الكل"},...groups].map(g=>{
   const mine=g.id?msgs.filter(m=>m.g===g.id):msgs,l=mine[mine.length-1];
-  const last=l?(l.aud?"🎤 فويس "+mmss(l.dur||0):l.img?"📷 "+(l.text||"صورة"):l.text):"لسه مفيش رسايل";
+  const last=l?(l.aud?"🎤 فويس "+mmss(l.dur||0):l.img?"📷 "+(l.text||"صورة"):l.file?"📎 "+(l.fname||"ملف"):l.text):"لسه مفيش رسايل";
   const b=el("button",{className:"chat"},el("span",{className:"av",innerHTML:groupIcon(g.id)}),el("span",{className:"t"},el("b",{textContent:g.name}),el("i",{textContent:last})),el("span",{className:"badge",textContent:mine.length.toLocaleString("ar-EG"),title:"عدد الرسايل"}));
   b.setAttribute("aria-pressed",g.id===cur);
   b.onclick=()=>{cur=g.id;stopSelect();$("app").classList.add("open");render(true)};return b}));

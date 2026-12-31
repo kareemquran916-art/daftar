@@ -29,7 +29,7 @@
   window.logout = async () => { await sb.auth.signOut(); location.reload(); };
 
   async function sign(rows) {
-    const need = [...new Set(rows.flatMap(r => [r.data.img, r.data.aud]).filter(x => x && !urls.has(x)))];
+    const need = [...new Set(rows.flatMap(r => [r.data.img, r.data.aud, r.data.file]).filter(x => x && !urls.has(x)))];
     if (!need.length) return;
     const uid = (await ready).id;
     const { data } = await sb.storage.from("files").createSignedUrls(need.map(x => uid + "/" + x), 604800);
