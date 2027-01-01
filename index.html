@@ -81,7 +81,7 @@ header .emo{font-size:20px}
 .doc .dico{width:40px;height:40px;border-radius:9px;display:grid;place-items:center;color:#fff;font-weight:700;font-size:11px;letter-spacing:.4px;flex:none;direction:ltr;text-transform:uppercase;box-shadow:inset 0 -8px 12px #0002}
 .doc .dmeta{min-width:0;flex:1}
 .doc .dname{display:block;font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.doc .dsize{display:block;font-size:12px;color:var(--muted);margin-top:1px}
+.doc .dsize{display:block;font-size:12px;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .doc .ddl{flex:none;width:42px;border:0;border-inline-start:1px solid var(--line);border-radius:0;background:none;display:grid;place-items:center;color:var(--muted);padding:0}
 .doc .ddl:hover{color:var(--accent)}
 .doc .ddl svg.i{width:19px;height:19px}
@@ -289,12 +289,15 @@ function docInfo(name){
  const T={pdf:["#e5484d","PDF"],doc:["#2b6cb0","DOC"],docx:["#2b6cb0","DOCX"],rtf:["#2b6cb0","RTF"],xls:["#1a7f5a","XLS"],xlsx:["#1a7f5a","XLSX"],csv:["#1a7f5a","CSV"],ppt:["#d97706","PPT"],pptx:["#d97706","PPTX"],zip:["#7c5cff","ZIP"],rar:["#7c5cff","RAR"],"7z":["#7c5cff","7Z"],txt:["#64748b","TXT"],md:["#64748b","MD"],json:["#64748b","JSON"],mp3:["#c026d3","MP3"],wav:["#c026d3","WAV"],m4a:["#c026d3","M4A"],mp4:["#0ea5e9","MP4"],mov:["#0ea5e9","MOV"],apk:["#22a860","APK"]};
  const t=T[ext]||["#64748b",ext?ext.slice(0,4):"FILE"];
  return{name:n,ext,color:t[0],label:t[1],preview:ext==="pdf"}}
+function fmtDate(at){
+ const d=new Date(at);if(isNaN(d))return"";
+ return d.toLocaleDateString("ar-EG",{day:"numeric",month:"long",year:"numeric"})}
 function docCard(m){
  const url=fileURL(m.file),info=docInfo(m.fname);
  const a=el("a",{className:"dmain",href:url,target:"_blank",rel:"noopener noreferrer",title:"افتح الملف"});
  a.append(
   el("span",{className:"dico",style:"background:"+info.color,textContent:info.label}),
-  el("span",{className:"dmeta"},el("span",{className:"dname",textContent:info.name}),el("span",{className:"dsize",textContent:(m.fsize?fmtSize(m.fsize):"")+(info.preview?(m.fsize?" · ":"")+"اضغط للمعاينة":"")})));
+  el("span",{className:"dmeta"},el("span",{className:"dname",textContent:info.name}),el("span",{className:"dsize",textContent:[m.fsize?fmtSize(m.fsize):"",fmtDate(m.at),info.preview?"اضغط للمعاينة":""].filter(Boolean).join(" · ")})));
  if(info.preview)a.addEventListener("click",e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button)return;e.preventDefault();openDocViewer(m)});
  const dl=el("button",{className:"ddl",type:"button",innerHTML:DL,title:"نزّل الملف"});dl.setAttribute("aria-label","نزّل "+info.name);
  dl.onclick=()=>downloadFile(url,info.name);
@@ -330,6 +333,7 @@ function build(m){
 
 function dayName(at){
  const d=new Date(at),n=new Date(),y=new Date(n);y.setDate(n.getDate()-1);
+ if(isNaN(d))return "";
  if(d.toDateString()===n.toDateString())return "النهارده";
  if(d.toDateString()===y.toDateString())return "امبارح";
  return d.toLocaleDateString("ar-EG",{day:"numeric",month:"long",year:"numeric"})}
@@ -351,7 +355,9 @@ function render(toBottom){
  if(stick){requestAnimationFrame(()=>{if(pinBottom)list.scrollTop=list.scrollHeight});document.fonts?.ready.then(()=>{if(pinBottom)list.scrollTop=list.scrollHeight})}
 
 
- $("groups").replaceChildren(...[{id:"",name:"الكل"},...groups].map(g=>{
+ const lastAt=g=>{let t=0;for(const m of msgs)if(m.g===g&&m.at>t)t=m.at;return t};
+ const sortedGroups=[...groups].sort((a,b)=>lastAt(b.id)-lastAt(a.id));
+ $("groups").replaceChildren(...[{id:"",name:"الكل"},...sortedGroups].map(g=>{
   const mine=g.id?msgs.filter(m=>m.g===g.id):msgs,l=mine[mine.length-1];
   const last=l?(l.aud?"🎤 فويس "+mmss(l.dur||0):l.img?"📷 "+(l.text||"صورة"):l.file?"📎 "+(l.fname||"ملف"):l.text):"لسه مفيش رسايل";
   const b=el("button",{className:"chat"},el("span",{className:"av",innerHTML:groupIcon(g.id)}),el("span",{className:"t"},el("b",{textContent:g.name}),el("i",{textContent:last})),el("span",{className:"badge",textContent:mine.length.toLocaleString("ar-EG"),title:"عدد الرسايل"}));
