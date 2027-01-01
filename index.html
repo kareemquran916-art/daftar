@@ -54,7 +54,6 @@ header small{display:block;font-size:12px;color:var(--muted);line-height:1.3}
 .item:hover,.item[aria-pressed="true"]{background:var(--hover)}
 .emo{width:100%;height:100%;border-radius:50%;display:grid;place-items:center;font-size:24px;line-height:1;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;box-shadow:inset 0 1px 2px #fff8,0 2px 5px #0003}
 header .emo{font-size:20px}
-.badge{background:var(--accent);color:var(--on);border-radius:999px;min-width:24px;padding:0 7px;text-align:center;font-size:12px;font-weight:700;flex:none}
 .picks{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
 .picks button{aspect-ratio:1;padding:3px;border:2px solid transparent;border-radius:50%;background:none}
 .picks button[aria-pressed="true"]{border-color:var(--accent);transform:scale(1.08)}
@@ -360,7 +359,7 @@ function render(toBottom){
  $("groups").replaceChildren(...[{id:"",name:"الكل"},...sortedGroups].map(g=>{
   const mine=g.id?msgs.filter(m=>m.g===g.id):msgs,l=mine[mine.length-1];
   const last=l?(l.aud?"🎤 فويس "+mmss(l.dur||0):l.img?"📷 "+(l.text||"صورة"):l.file?"📎 "+(l.fname||"ملف"):l.text):"لسه مفيش رسايل";
-  const b=el("button",{className:"chat"},el("span",{className:"av",innerHTML:groupIcon(g.id)}),el("span",{className:"t"},el("b",{textContent:g.name}),el("i",{textContent:last})),el("span",{className:"badge",textContent:mine.length.toLocaleString("ar-EG"),title:"عدد الرسايل"}));
+  const b=el("button",{className:"chat"},el("span",{className:"av",innerHTML:groupIcon(g.id)}),el("span",{className:"t"},el("b",{textContent:g.name}),el("i",{textContent:last})));
   b.setAttribute("aria-pressed",g.id===cur);
   b.onclick=()=>{cur=g.id;stopSelect();$("app").classList.add("open");render(true)};return b}));
  $("title").textContent=groupName(cur)||"الكل";
